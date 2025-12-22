@@ -7,7 +7,11 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-class WeatherController(private val weatherService: WeatherService, circuitBreaker: CircuitBreakerRegistry) {
+class WeatherController(
+    private val weatherService: WeatherService,
+    private val httpBinClient: HttpBinClient,
+    circuitBreaker: CircuitBreakerRegistry,
+) {
     init {
         circuitBreaker.allCircuitBreakers.forEach { circuitBreaker ->
             println("Circuit Breaker: ${circuitBreaker.name}")
@@ -17,12 +21,15 @@ class WeatherController(private val weatherService: WeatherService, circuitBreak
 
     @GetMapping("/weather")
     @CircuitBreaker(name = "weatherCircuitBreaker")
-    fun getWeather(@RequestParam city: String): String {
-        return weatherService.getWeather(city)
-    }
+    fun getWeather(
+        @RequestParam city: String,
+    ): String = weatherService.getWeather(city)
 
-//    @Suppress("unused")
-//    fun getWeatherFallback(city: String, ex: Throwable): String {
-//        return "Weather service is currently unavailable for $city. Please try again later. Error: $ex"
-//    }
+    @GetMapping("/bin")
+    fun getBin(
+        @RequestParam(required = false, defaultValue = "1") delay: Int,
+    ): MutableMap<String, Any> = httpBinClient.getBinWithDelayInSeconds(delay)
+
+    @GetMapping("/test")
+    fun test(): String = httpBinClient.test()
 }
