@@ -9,6 +9,9 @@ import org.springframework.stereotype.Component
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 
+// If defined here, circuitBreaker will be applied to all methods in this interface
+// If circuit is open, all methods will go to fallback
+@CircuitBreaker(name = "HttpBinClienttest")
 @FeignClient(
     name = "httpbin-client",
     url = "https://httpbin.org",
@@ -22,7 +25,6 @@ interface HttpBinClient {
     ): MutableMap<String, Any>
 
     //    @GetMapping("/weather?city=error")
-    @CircuitBreaker(name = "HttpBinClienttest")
     @GetMapping("/status/400")
     fun test(): String
 
