@@ -32,4 +32,7 @@ class WeatherController(
 
     @GetMapping("/test")
     fun test(): String = httpBinClient.test()
+
+    @GetMapping("/test2")
+    fun test2(): String = httpBinClient.test2()
 }

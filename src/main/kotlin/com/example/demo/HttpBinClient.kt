@@ -22,8 +22,12 @@ interface HttpBinClient {
     ): MutableMap<String, Any>
 
     //    @GetMapping("/weather?city=error")
+    @CircuitBreaker(name = "HttpBinClienttest")
     @GetMapping("/status/400")
     fun test(): String
+
+    @GetMapping("/status/400")
+    fun test2(): String
 }
 
 @Component
@@ -42,6 +46,13 @@ internal class HttpBinClientFallback(
     }
 
     override fun test(): String {
+        if (cause is CallNotPermittedException) {
+            throw CircuitBreakerException(" ${cause.message}", cause)
+        }
+        throw cause
+    }
+
+    override fun test2(): String {
         if (cause is CallNotPermittedException) {
             throw CircuitBreakerException(" ${cause.message}", cause)
         }
